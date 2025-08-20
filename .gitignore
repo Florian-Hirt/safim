@@ -173,3 +173,7 @@ tree-sitter-*/
 __pycache__/
 build/
 cache/
+tree-sitter-*/
+__pycache__/
+build/
+cache/
