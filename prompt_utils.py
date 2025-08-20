@@ -2,8 +2,8 @@ from typing import Iterable
 
 import jinja2
 
-from ast_utils import ErrorCheckVisitor, get_parser
-from model_utils import ModelWrapper
+from safim.ast_utils import ErrorCheckVisitor, get_parser
+from safim.model_utils import ModelWrapper
 
 
 def truncate_to_first_line(code):
@@ -453,6 +453,11 @@ INSTRUCTION_TEMPLATE = jinja2.Template(
     'Replace the "{{placeholder}}" in the code above with the appropriate {{completion_type}}. Provide only the replaced {{completion_type}}.'
 )
 
+# Change the template to be more explicit
+# INSTRUCTION_TEMPLATE = jinja2.Template(
+#     'Replace the "{{placeholder}}" in the code above with the appropriate {{completion_type}}. The replacement should be EXACTLY one line/statement that continues the existing code at the same indentation level.'
+# )
+
 PREFIX_FEEDING_TEMPLATE = jinja2.Template(
     'Replace the "{{placeholder}}" in the code above with the appropriate {{completion_type}}.'
 )
@@ -559,6 +564,47 @@ def truncate_for_fewshot(code):
         if code.endswith("\n"):
             code = code[:-1]
     return code
+
+# def truncate_for_fewshot(code):
+#     """
+#     Remove the few-shot example and instructions, but keep the actual completion.
+#     This is a more careful version that looks for specific patterns.
+#     """
+#     # Pattern 1: If we see "Replace the" followed by "Provide only the replaced block"
+#     # then the actual completion should be after a double newline
+#     replace_pattern = "Provide only the replaced block."
+#     if replace_pattern in code:
+#         idx = code.find(replace_pattern)
+#         # Look for double newline after this pattern
+#         double_newline_idx = code.find("\n\n", idx)
+#         if double_newline_idx != -1:
+#             # The completion starts after the double newline
+#             completion = code[double_newline_idx + 2:].strip()
+#             # But we might have another problem description after, so let's check
+#             if "Complete the code in" in completion:
+#                 # Find where this new problem starts and truncate there
+#                 new_problem_idx = completion.find("Complete the code in")
+#                 completion = completion[:new_problem_idx].strip()
+#             return completion
+    
+#     # Pattern 2: If the completion starts with the expected answer format
+#     # (this handles cases where the model directly provides the completion)
+#     lines = code.strip().split('\n')
+#     if lines and not lines[0].startswith("Complete the code"):
+#         # This might be a direct completion
+#         # But check if there's a "Complete the code" later
+#         for i, line in enumerate(lines):
+#             if "Complete the code in" in line:
+#                 # Return everything before this line
+#                 return '\n'.join(lines[:i]).strip()
+    
+#     # Pattern 3: Original behavior as fallback
+#     idx = code.find("\nComplete the code in ")
+#     if idx != -1:
+#         return code[:idx].strip()
+    
+#     # If no patterns match, return the original code
+#     return code
 
 
 def truncate_line_until_parsable(sample, code):

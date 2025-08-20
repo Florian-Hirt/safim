@@ -5,9 +5,9 @@ from typing import Iterable
 
 from tqdm import tqdm
 
-from data_utils import load_dataset
-from model_utils import ModelWrapper, build_model
-from prompt_utils import apply_postprocessors, apply_prompt
+from safim.data_utils import load_dataset
+from safim.model_utils import ModelWrapper, build_model
+from safim.prompt_utils import apply_postprocessors, apply_prompt
 
 
 def handle_example(
@@ -19,8 +19,11 @@ def handle_example(
     post_processors: Iterable[str]
 ):
     prompt = apply_prompt(sample, completion_type, mode, model_wrapper)
+    print(f"Prompt: {prompt}")
     completion = model_wrapper.invoke_cached(prompt, cache)
+    print(f"Completion: {completion}")
     completion = apply_postprocessors(completion, sample, completion_type, post_processors)
+    print(f"Post-processed Completion: {completion}")
     return {
         "task_id": sample["task_id"],
         "completion": completion

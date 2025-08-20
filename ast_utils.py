@@ -1,3 +1,4 @@
+import os
 from tree_sitter import Language, Parser
 
 Language.build_library(
@@ -6,12 +7,17 @@ Language.build_library(
 
     # Include one or more languages
     [
-        'tree-sitter-python',
-        'tree-sitter-java',
-        'tree-sitter-cpp',
-        'tree-sitter-c-sharp'
+        os.path.join(os.path.dirname(__file__), 'tree-sitter-python'),
+        os.path.join(os.path.dirname(__file__), 'tree-sitter-java'),
+        os.path.join(os.path.dirname(__file__), 'tree-sitter-cpp'),
+        os.path.join(os.path.dirname(__file__), 'tree-sitter-c-sharp')
+        # 'tree-sitter-python',
+        # 'tree-sitter-java',
+        # 'tree-sitter-cpp',
+        # 'tree-sitter-c-sharp'
     ]
 )
+
 
 TS_LANG = {
     "python": Language('build/tree_sitter.so', 'python'),

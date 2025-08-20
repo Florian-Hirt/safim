@@ -6,9 +6,9 @@ import re
 import tqdm
 from tqdm import tqdm
 
-from ast_utils import ErrorCheckVisitor, get_parser
-from data_utils import load_dataset, stream_jsonl
-from exec_utils import build_execeval, run_test
+from safim.ast_utils import ErrorCheckVisitor, get_parser
+from safim.data_utils import load_dataset, stream_jsonl
+from safim.exec_utils import build_execeval, run_test
 
 
 def check_syntax(code):
@@ -59,6 +59,8 @@ def main():
     build_execeval(args)
 
     completions = {completion["task_id"]: completion for completion in stream_jsonl(args.completion_path)}
+    print(f"Loaded {len(completions)} completions from {args.completion_path}")
+    print(completions)
     pass_cnt, total = 0, 0
     results = []
     for problem in tqdm(load_dataset(args.completion_type)):

@@ -27,7 +27,7 @@ class ModelWrapper:
 
 class CodeLlama(ModelWrapper):
     def __init__(self, model_name, max_length, block_comments=False):
-        assert model_name.startswith("codellama/CodeLlama")
+        assert model_name.startswith("codellama/CodeLlama") or model_name.startswith("meta-llama/CodeLlama")
         self.tokenizer = AutoTokenizer.from_pretrained(model_name)
         self.tokenizer.model_max_length = max_length
         self.pipeline = transformers.pipeline(
@@ -52,6 +52,7 @@ class CodeLlama(ModelWrapper):
         generated_text = self.pipeline(
             prompt,
             do_sample=True,
+            # do_sample=False,
             num_return_sequences=1,
             temperature=0.2,
             max_new_tokens=128,
@@ -108,6 +109,7 @@ class Incoder(ModelWrapper):
         with torch.no_grad():
             generated_ids = self.model.generate(
                 input_ids,
+                # do_sample=False,
                 do_sample=True,
                 num_return_sequences=1,
                 temperature=0.2,
@@ -209,6 +211,7 @@ class CodegenModel(ModelWrapper):
         with torch.no_grad():
             generated_ids = self.model.generate(
                 input_ids,
+                # do_sample=False,
                 do_sample=True,
                 num_return_sequences=1,
                 temperature=0.2,
@@ -262,6 +265,7 @@ class StarcoderModel(ModelWrapper):
         with torch.no_grad():
             generated_ids = self.model.generate(
                 input_ids,
+                # do_sample=False,
                 do_sample=True,
                 num_return_sequences=1,
                 temperature=0.2,
@@ -315,10 +319,11 @@ class DeepseekModel(ModelWrapper):
                 generated_ids = self.model.generate(
                     input_ids,
                     do_sample=True,
-                    num_return_sequences=1,
-                    temperature=0.2,
+                    # do_sample=False,
+                    # num_return_sequences=1,
+                    # temperature=0.2,
                     max_length=min(input_ids_len + 128, self.max_length),
-                    top_p=0.95,
+                    # top_p=0.95,
                     logits_processor=self.logits_processor
                 )
             except RuntimeError as e:
@@ -367,12 +372,13 @@ class PhiModel(ModelWrapper):
         with torch.no_grad():
             generated_ids = self.model.generate(
                 input_ids,
-                do_sample=True,
-                num_return_sequences=1,
-                temperature=0.2,
+                # do_sample=True,
+                do_sample=False,
+                # num_return_sequences=1,
+                # temperature=0.2,
                 max_length=min(input_ids_len + 128, self.max_length),
                 pad_token_id=50256,
-                top_p=0.95,
+                # top_p=0.95,
                 use_cache=True,
                 logits_processor=self.logits_processor
             )
@@ -417,6 +423,7 @@ class MixtralModel(ModelWrapper):
         with torch.no_grad():
             generated_ids = self.model.generate(
                 input_ids,
+                # do_sample=False,
                 do_sample=True,
                 num_return_sequences=1,
                 temperature=0.2,
@@ -440,7 +447,7 @@ class MixtralModel(ModelWrapper):
 
 class WizardModel(ModelWrapper):
     def __init__(self, model_name, max_length, block_comments=False):
-        assert model_name.startswith("WizardLM/WizardCoder")
+        assert model_name.startswith("WizardLM/WizardCoder") or model_name.startswith("WizardLMTeam/WizardCoder")
         if model_name == "WizardLM/WizardCoder-33B-V1.1":
             self.use_deepseek_base = True
         else:
@@ -471,6 +478,7 @@ class WizardModel(ModelWrapper):
         with torch.no_grad():
             generated_ids = self.model.generate(
                 input_ids,
+                # do_sample=False,
                 do_sample=True,
                 num_return_sequences=1,
                 temperature=0.2,
@@ -535,6 +543,7 @@ class SantacoderModel(ModelWrapper):
             generated_ids = self.model.generate(
                 input_ids,
                 do_sample=True,
+                # do_sample=False,
                 num_return_sequences=1,
                 temperature=0.2,
                 max_length=min(input_ids_len + 128, self.max_length),
@@ -582,6 +591,7 @@ class MagicCoderModel(ModelWrapper):
         generated_text = self.pipeline(
             prompt,
             do_sample=True,
+            # do_sample=False,
             num_return_sequences=1,
             temperature=0.2,
             max_new_tokens=128,
@@ -599,7 +609,7 @@ class MagicCoderModel(ModelWrapper):
 
 
 def build_model(args: Namespace) -> ModelWrapper:
-    if args.model_name.startswith("codellama/CodeLlama"):
+    if args.model_name.startswith("codellama/CodeLlama") or args.model_name.startswith("meta-llama/CodeLlama"):
         model_wrapper = CodeLlama(args.model_name, 4096, args.block_comments)
     elif args.model_name.startswith("facebook/incoder"):
         model_wrapper = Incoder(args.model_name, 2048, args.block_comments)
@@ -615,7 +625,7 @@ def build_model(args: Namespace) -> ModelWrapper:
         model_wrapper = PhiModel(args.model_name, 2048, args.block_comments)
     elif args.model_name.startswith("mistralai/Mixtral"):
         model_wrapper = MixtralModel(args.model_name, 4096, args.block_comments)
-    elif args.model_name.startswith("WizardLM/WizardCoder"):
+    elif args.model_name.startswith("WizardLM/WizardCoder") or args.model_name.startswith("WizardLMTeam/WizardCoder"):
         model_wrapper = WizardModel(args.model_name, 2048, args.block_comments)
     elif args.model_name.startswith("bigcode/santacoder"):
         model_wrapper = SantacoderModel(args.model_name, 2048, args.block_comments)
